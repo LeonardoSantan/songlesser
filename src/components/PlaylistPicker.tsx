@@ -5,7 +5,8 @@ import {
   parsePlaylistId,
   type Playlist,
 } from '../api/spotify';
-import { getDefaultPlaylist, getMixSize, setDefaultPlaylist, setMixSize } from '../storage/settings';
+import { getDefaultPlaylist, setDefaultPlaylist } from '../storage/settings';
+import { MixSizeSelect } from './MixSizeSelect';
 
 interface Props {
   /** Chamado quando o usuário escolhe a playlist para jogar. */
@@ -18,7 +19,6 @@ export function PlaylistPicker({ onPlay }: Props) {
   const [defaultPl, setDefaultPl] = useState<Playlist | null>(getDefaultPlaylist());
   const [linkInput, setLinkInput] = useState('');
   const [linkLoading, setLinkLoading] = useState(false);
-  const [mixSize, setMixSizeState] = useState(getMixSize());
 
   useEffect(() => {
     fetchMyPlaylists()
@@ -53,25 +53,7 @@ export function PlaylistPicker({ onPlay }: Props) {
 
   return (
     <div className="picker">
-      <div className="mix-size-row">
-        <label htmlFor="mix-size">Músicas por mix:</label>
-        <select
-          id="mix-size"
-          value={mixSize}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            setMixSize(n);
-            setMixSizeState(n);
-          }}
-        >
-          {[5, 10, 15, 20].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <span className="muted">(se a playlist tiver menos, usa o que der)</span>
-      </div>
+      <MixSizeSelect />
 
       {defaultPl && (
         <section className="default-playlist">

@@ -6,6 +6,7 @@ import {
   type DeezerPlaylistInfo,
 } from '../api/deezer';
 import { deezerTracksSource, type GameSource } from '../game/sources';
+import { MixSizeSelect } from './MixSizeSelect';
 
 interface Props {
   onPlay: (source: GameSource) => void;
@@ -60,6 +61,7 @@ export function DeezerPicker({ onPlay, onBack }: Props) {
       <p className="muted">
         Busque uma playlist pública pelo nome ou cole o link (deezer.com/playlist/…). Sem login.
       </p>
+      <MixSizeSelect />
       <div className="link-row">
         <input
           type="text"

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { parseImportText } from '../game/importText';
 import { importedListSource, type GameSource } from '../game/sources';
+import { MixSizeSelect } from './MixSizeSelect';
 
 interface Props {
   onPlay: (source: GameSource) => void;
@@ -32,6 +33,7 @@ export function ImportList({ onPlay, onBack }: Props) {
         <a href="https://exportify.net" target="_blank" rel="noreferrer">Exportify</a>. O app acha o
         áudio correspondente na Deezer/iTunes.
       </p>
+      <MixSizeSelect />
       <textarea
         value={text}
         rows={10}
