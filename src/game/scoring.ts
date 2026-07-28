@@ -1,8 +1,8 @@
-/** Duração (em segundos) liberada em cada etapa. */
-export const STAGE_SECONDS = [0.1, 0.5, 1, 3, 7, 15];
+/** Duração (em segundos) liberada em cada etapa; 30s = o preview inteiro. */
+export const STAGE_SECONDS = [0.1, 0.5, 1, 3, 7, 15, 30];
 
 /** Pontos ganhos ao acertar na etapa correspondente. */
-export const STAGE_POINTS = [1000, 800, 600, 400, 250, 100];
+export const STAGE_POINTS = [1000, 800, 600, 400, 250, 150, 100];
 
 export type Rank = 'S' | 'A' | 'B' | 'C' | 'D';
 

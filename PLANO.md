@@ -31,7 +31,7 @@ gerado a partir de uma playlist do Spotify.
    se não achar, tenta Deezer; se não achar em nenhum, descarta e sorteia outra
    faixa da playlist.
 4. **Rodada** (uma música por vez):
-   - Etapas de tempo: **0.1s → 0.5s → 1s → 3s → 7s → 15s** (dentro dos 30s do preview).
+   - Etapas de tempo: **0.1s → 0.5s → 1s → 3s → 7s → 15s → 30s** (30s = o preview inteiro).
    - **▶️ Tocar**: toca o preview do início até o limite da etapa atual (pode repetir à vontade).
    - **➕ Mais tempo**: avança para a próxima etapa (reduz a pontuação possível).
    - **⏭️ Pular**: desiste da música → 0 pontos, revela a resposta, vai para a próxima.
@@ -39,7 +39,7 @@ gerado a partir de uma playlist do Spotify.
      avança de etapa automaticamente (mesmo efeito do ➕). Esgotou as etapas sem
      acertar → 0 pontos e revela.
 5. **Pontuação por música** conforme a etapa do acerto:
-   `[1000, 800, 600, 400, 250, 100]`.
+   `[1000, 800, 600, 400, 250, 150, 100]`.
 6. **Fim do mix**: soma total → **rank** pelo percentual do máximo possível:
    - S ≥ 90% · A ≥ 75% · B ≥ 60% · C ≥ 40% · D < 40%
    - Tela de resultado com a lista das músicas, etapa de acerto de cada uma e
