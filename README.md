@@ -1,14 +1,14 @@
 # 🎵 Songlesser
 
 Jogo de adivinhar músicas ouvindo trechos curtos, no estilo Songless/Heardle —
-mas com o mix gerado a partir das **suas playlists do Spotify**.
+mas com o mix gerado a partir das **suas próprias playlists**.
 
 **Jogue agora:** https://leonardosantan.github.io/songlesser/
 
 ## Como funciona
 
-1. Conecte sua conta do Spotify (ou monte um mix pelo Deezer, por frase/humor,
-   ou colando uma lista de músicas).
+1. Monte um mix pelo Deezer (busca ou link de playlist pública), por
+   frase/humor, ou colando uma lista de músicas exportada do Spotify.
 2. Escolha a playlist e o tamanho do mix — as faixas são sorteadas sem repetição.
 3. Para cada música, você ouve um trecho que começa em **0.1s** e vai crescendo:
    `0.1s → 0.5s → 1s → 3s → 7s → 15s → 30s`.
@@ -35,7 +35,8 @@ outra é sorteada no lugar.
 
 - **100% frontend**: React + Vite + TypeScript, sem backend.
 - **Spotify OAuth** Authorization Code + **PKCE** direto no navegador
-  (não expõe client secret; conta free funciona).
+  (não expõe client secret; conta free funciona) — desativado por enquanto,
+  ver aviso abaixo.
 - Persistência de playlist padrão, configurações e recordes em `localStorage`.
 - Deploy automático no **GitHub Pages** via GitHub Actions.
 
@@ -53,9 +54,12 @@ Para usar o login do Spotify você precisa de um app registrado no
 [dashboard de desenvolvedor](https://developer.spotify.com/dashboard) com a
 redirect URI `http://127.0.0.1:5173/callback`.
 
-> ⚠️ Desde a migração da Web API (fev–mar/2026), apps em development mode só
-> acessam o conteúdo de playlists criadas pelo próprio usuário logado (ou em
-> que ele colabora). Playlists de terceiros retornam apenas metadados.
+> ⚠️ O login do Spotify está **desativado por enquanto** (flag `SPOTIFY_ENABLED`
+> em `src/config.ts`): desde a migração da Web API (fev–mar/2026), apps em
+> development mode só funcionam para o dono e até 25 convidados cadastrados no
+> dashboard — e só acessam playlists do próprio usuário logado. Enquanto isso,
+> dá pra jogar com playlist do Spotify colando a lista de músicas no modo
+> "Importar lista".
 
 ## Estrutura
 

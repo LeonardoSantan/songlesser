@@ -4,7 +4,7 @@ import { DeezerPicker } from './components/DeezerPicker';
 import { ImportList } from './components/ImportList';
 import { MoodPicker } from './components/MoodPicker';
 import { PlaylistPicker } from './components/PlaylistPicker';
-import { CALLBACK_PATH } from './config';
+import { CALLBACK_PATH, SPOTIFY_ENABLED } from './config';
 import { spotifyPlaylistSource, type GameSource } from './game/sources';
 import { useSpotifyAuth } from './hooks/useSpotifyAuth';
 
@@ -14,7 +14,7 @@ export default function App() {
   const { status, error, login, logout } = useSpotifyAuth();
   // voltando do OAuth do Spotify, cai direto na aba certa
   const [tab, setTab] = useState<Tab>(() =>
-    window.location.pathname === CALLBACK_PATH ? 'spotify' : 'home',
+    SPOTIFY_ENABLED && window.location.pathname === CALLBACK_PATH ? 'spotify' : 'home',
   );
   const [source, setSource] = useState<GameSource | null>(null);
 
@@ -106,11 +106,13 @@ function Home({ onSelect }: { onSelect: (tab: Tab) => void }) {
             Cole as músicas da sua playlist do Spotify (texto ou CSV exportado).
           </span>
         </button>
-        <button className="home-card" onClick={() => onSelect('spotify')}>
-          <span className="home-emoji">💚</span>
-          <strong>Spotify (pessoal)</strong>
-          <span className="muted">Login com sua conta — para o dono do app e convidados.</span>
-        </button>
+        {SPOTIFY_ENABLED && (
+          <button className="home-card" onClick={() => onSelect('spotify')}>
+            <span className="home-emoji">💚</span>
+            <strong>Spotify (pessoal)</strong>
+            <span className="muted">Login com sua conta — para o dono do app e convidados.</span>
+          </button>
+        )}
       </div>
     </div>
   );
