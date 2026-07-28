@@ -71,10 +71,10 @@ export function parseDeezerPlaylistId(input: string): string | null {
   return null;
 }
 
-export async function searchDeezerPlaylists(query: string): Promise<DeezerPlaylistInfo[]> {
+export async function searchDeezerPlaylists(query: string, limit = 25): Promise<DeezerPlaylistInfo[]> {
   const res = await jsonp<
     { data?: Array<{ id: number; title: string; nb_tracks: number; picture_medium?: string; user?: { name?: string } }> } & DeezerErrorShape
-  >(`${API}/search/playlist?q=${encodeURIComponent(query)}&limit=10`);
+  >(`${API}/search/playlist?q=${encodeURIComponent(query)}&limit=${limit}`);
   if (res.error) throw new Error(res.error.message ?? 'Erro na busca da Deezer.');
   return (res.data ?? []).map((p) => ({
     id: String(p.id),
