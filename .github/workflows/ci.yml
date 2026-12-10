@@ -39,7 +39,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts # sem scripts de instalação de terceiros
 
       - name: Lint (ESLint)
         run: npm run lint
@@ -137,7 +137,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts # sem scripts de instalação de terceiros
 
       - name: Build de produção
         run: npm run build

@@ -23,10 +23,13 @@ export function ResultScreen({ results, playlistName, onReplay, onExit }: Props)
         : `🟥 — ${r.track.title}`,
     );
     const text = `🎧 Songlesser — ${playlistName}\n${total}/${max} pts — Rank ${rank}\n${lines.join('\n')}`;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => setCopied(false)); // sem permissão de área de transferência: só não confirma
   }
 
   return (

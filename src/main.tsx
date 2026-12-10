@@ -5,8 +5,9 @@ import './styles.css';
 
 // A redirect URI do Spotify usa 127.0.0.1; manter a mesma origem garante que o
 // sessionStorage (code verifier do PKCE) sobreviva ao redirect do login.
-if (window.location.hostname === 'localhost') {
-  window.location.replace(window.location.href.replace('//localhost', '//127.0.0.1'));
+// Só em desenvolvimento, e para um destino fixo (nada da URL atual é reaproveitado).
+if (import.meta.env.DEV && window.location.hostname === 'localhost') {
+  window.location.replace(`http://127.0.0.1:5173${import.meta.env.BASE_URL}`);
 }
 
 createRoot(document.getElementById('root')!).render(
