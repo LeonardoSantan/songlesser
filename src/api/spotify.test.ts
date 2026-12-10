@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePlaylistId, parseTokenResponse } from './spotify';
+import { parsePlaylistId, parseTokenResponse, spotifyApiUrl } from './spotify';
 
 describe('parseTokenResponse', () => {
   it('aceita uma resposta válida e calcula a expiração com folga de 60s', () => {
@@ -35,4 +35,22 @@ describe('parsePlaylistId', () => {
   ])('%s => %s', (input, expected) => {
     expect(parsePlaylistId(input)).toBe(expected);
   });
+});
+
+describe('spotifyApiUrl', () => {
+  it('monta URLs relativas na API oficial', () => {
+    expect(spotifyApiUrl('/me/playlists?limit=50')).toBe('https://api.spotify.com/v1/me/playlists?limit=50');
+  });
+
+  it('aceita o link de paginação da própria API', () => {
+    const next = 'https://api.spotify.com/v1/playlists/abc/items?offset=100';
+    expect(spotifyApiUrl(next)).toBe(next);
+  });
+
+  it.each(['https://evil.example/v1/me', 'http://api.spotify.com/v1/me', 'https://api.spotify.com/other'])(
+    'bloqueia %s',
+    (url) => {
+      expect(() => spotifyApiUrl(url)).toThrow(/bloqueada/);
+    },
+  );
 });
