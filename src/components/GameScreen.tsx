@@ -25,6 +25,8 @@ export function GameScreen({ source, onExit }: Props) {
 
   useEffect(() => {
     let cancelled = false;
+    // reinicia a tela ao trocar de fonte ou re-sortear antes do carregamento assíncrono
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMixResult(null);
     setError(null);
     source
