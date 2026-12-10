@@ -1,0 +1,88 @@
+name: Docker
+
+# Bônus: imagem da SPA servida por nginx, testada, escaneada e publicada no GHCR.
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build, teste e publicação da imagem
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # publicar no GitHub Container Registry
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Metadados da imagem (tags e labels)
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=pr
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build da imagem
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: songlesser:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Teste do container
+        run: |
+          docker run -d --name songlesser -p 8080:8080 songlesser:test
+          for i in $(seq 1 10); do
+            curl -fsS http://localhost:8080/ | grep -q '<title>Songlesser' && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/ | grep -q '<title>Songlesser'
+          # rota da SPA deve cair no index.html
+          curl -fsS http://localhost:8080/callback | grep -q '<title>Songlesser'
+          curl -fsSI http://localhost:8080/ | grep -qi 'content-security-policy'
+          echo "Container respondendo com a SPA e cabeçalhos de segurança."
+          docker rm -f songlesser
+
+      - name: Scan de vulnerabilidades da imagem (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: songlesser:test
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Login no GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagem
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
