@@ -15,6 +15,8 @@ export function useSpotifyAuth() {
       const authError = url.searchParams.get('error');
       window.history.replaceState(null, '', import.meta.env.BASE_URL);
       if (authError) {
+        // o retorno do OAuth chega pela URL (sistema externo) e só é lido após a montagem
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setError(`Login recusado: ${authError}`);
         setStatus('error');
         return;
