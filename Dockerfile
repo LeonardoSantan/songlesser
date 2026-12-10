@@ -17,6 +17,12 @@ RUN npm run build
 # nginx sem root, escutando na porta 8080
 FROM nginxinc/nginx-unprivileged:stable-alpine
 
+# a imagem base pode sair com pacotes defasados: aplica as correções de segurança
+# do Alpine (o Trivy barrou CVEs críticas no nginx e no brotli) e volta ao usuário sem root
+USER root
+RUN apk upgrade --no-cache
+USER 101
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
