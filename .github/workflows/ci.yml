@@ -59,15 +59,13 @@ jobs:
           retention-days: 14
 
       - name: Análise estática (SonarQube Cloud + Quality Gate)
-        # PRs do Dependabot não recebem os secrets do repositório
-        if: github.actor != 'dependabot[bot]'
+        # Plano Free + projeto vinculado ao GitLab: o SonarQube Cloud só analisa a main.
+        # Na main o Quality Gate bloqueia build e deploy; nos PRs valem lint, tipos,
+        # testes com cobertura mínima, CodeQL e as verificações de segurança.
+        if: github.event_name != 'pull_request'
         uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          # o projeto no SonarQube está vinculado ao GitLab, que não conhece os PRs do GitHub;
-          # por isso o PR é analisado como branch (o Quality Gate continua valendo)
-          args: ${{ github.event_name == 'pull_request' && format('-Dsonar.branch.name={0}', github.head_ref) || '' }}
 
   security:
     name: Segurança (dependências e segredos)
