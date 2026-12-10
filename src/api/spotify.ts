@@ -131,9 +131,21 @@ async function getAccessToken(): Promise<string> {
 
 // ---------- Web API ----------
 
+/**
+ * Monta a URL da Web API aceitando só o host oficial: a paginação usa o campo
+ * "next" da própria resposta, que nunca deve apontar para outro domínio.
+ */
+export function spotifyApiUrl(pathOrUrl: string): string {
+  const url = new URL(pathOrUrl.startsWith('http') ? pathOrUrl : `${API_BASE}${pathOrUrl}`);
+  if (url.protocol !== 'https:' || url.hostname !== 'api.spotify.com' || !url.pathname.startsWith('/v1/')) {
+    throw new Error('URL fora da API do Spotify bloqueada.');
+  }
+  return url.toString();
+}
+
 async function apiGet<T>(pathOrUrl: string): Promise<T> {
   const token = await getAccessToken();
-  const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${API_BASE}${pathOrUrl}`;
+  const url = spotifyApiUrl(pathOrUrl);
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (res.status === 401) {
     logout();

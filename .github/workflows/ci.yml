@@ -59,9 +59,15 @@ jobs:
           retention-days: 14
 
       - name: Análise estática (SonarQube Cloud + Quality Gate)
+        # PRs do Dependabot não recebem os secrets do repositório
+        if: github.actor != 'dependabot[bot]'
         uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          # o projeto no SonarQube está vinculado ao GitLab, que não conhece os PRs do GitHub;
+          # por isso o PR é analisado como branch (o Quality Gate continua valendo)
+          args: ${{ github.event_name == 'pull_request' && format('-Dsonar.branch.name={0}', github.head_ref) || '' }}
 
   security:
     name: Segurança (dependências e segredos)
@@ -91,7 +97,7 @@ jobs:
 
       - name: Revisão de dependências do PR
         if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
