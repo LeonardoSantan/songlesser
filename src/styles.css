@@ -463,3 +463,25 @@ button.ghost {
 .picker a {
   color: var(--accent);
 }
+
+.ad-slot {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed #3a3a3a;
+  border-radius: 12px;
+  background: #181818;
+  color: #b3b3b3;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.ad-slot p {
+  margin: 0.25rem 0 0;
+}
+
+.ad-slot-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #777;
+}

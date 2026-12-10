@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AdSlot } from './components/AdSlot';
 import { GameScreen } from './components/GameScreen';
 import { DeezerPicker } from './components/DeezerPicker';
 import { ImportList } from './components/ImportList';
@@ -114,6 +115,7 @@ function Home({ onSelect }: { onSelect: (tab: Tab) => void }) {
           </button>
         )}
       </div>
+      <AdSlot placement="home" />
     </div>
   );
 }
