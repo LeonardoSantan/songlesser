@@ -291,7 +291,9 @@ scripts/healthcheck.sh https://leonardosantan.github.io/songlesser/ 3 20
 ## 14. Docker (bônus)
 
 - [`Dockerfile`](Dockerfile) multi-stage: Node 22 compila a SPA; a imagem final usa
-  `nginx-unprivileged` (sem root, porta 8080) e contém apenas os arquivos estáticos.
+  Alpine com o nginx do repositório oficial do Alpine (sem root, porta 8080) e contém
+  apenas os arquivos estáticos. A troca da base `nginx-unprivileged` aconteceu porque o
+  Trivy barrou 5 CVEs críticas no nginx e no brotli dessa imagem.
 - [`nginx.conf`](nginx.conf): fallback da SPA (`/callback` → `index.html`), os mesmos
   cabeçalhos de segurança do Pages e cache longo para os assets com hash.
 - Workflow [`.github/workflows/docker.yml`](.github/workflows/docker.yml): build da

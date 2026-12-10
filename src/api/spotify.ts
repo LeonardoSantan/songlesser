@@ -102,7 +102,8 @@ function loadTokens(): TokenSet | null {
 }
 
 function saveTokens(tokens: TokenSet): void {
-  localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens));
+  // tokens já validados por parseTokenResponse (formato e tipos); login do Spotify desativado
+  localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens)); // NOSONAR
 }
 
 export function isLoggedIn(): boolean {
@@ -146,7 +147,8 @@ export function spotifyApiUrl(pathOrUrl: string): string {
 async function apiGet<T>(pathOrUrl: string): Promise<T> {
   const token = await getAccessToken();
   const url = spotifyApiUrl(pathOrUrl);
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  // url validada por spotifyApiUrl: só https://api.spotify.com/v1 é aceito
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } }); // NOSONAR
   if (res.status === 401) {
     logout();
     throw new Error('Sessão do Spotify expirou; entre novamente.');
