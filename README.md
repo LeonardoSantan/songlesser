@@ -119,7 +119,7 @@ gitGraph
 - Todo trabalho acontece em uma branch curta, criada a partir da `main`, com prefixo
   por tipo: `feat/`, `fix/`, `test/`, `ci/`, `chore/`, `docs/`.
 - A branch volta para a `main` por **Pull Request**. O PR só pode ser mergeado com o
-  pipeline verde (lint, testes, Quality Gate, segurança e build).
+  pipeline verde (lint, tipos, testes com cobertura, CodeQL, segurança e build).
 - As mensagens de commit seguem **Conventional Commits** (`feat:`, `fix:`, `test:`,
   `ci:`, `docs:`, `chore:`).
 - As versões seguem **SemVer**. Uma tag `vX.Y.Z` na `main` gera uma GitHub Release com o
@@ -150,7 +150,7 @@ flowchart LR
 
 | Job | Etapas | Bloqueia o deploy? |
 |---|---|---|
-| Qualidade e testes | `npm ci` → ESLint → `tsc` → Vitest com cobertura mínima → SonarQube Cloud com Quality Gate | Sim |
+| Qualidade e testes | `npm ci` → ESLint → `tsc` → Vitest com cobertura mínima → SonarQube Cloud com Quality Gate (na `main`) | Sim |
 | Segurança | `npm audit` (high/critical) → Dependency Review (PRs) → Gitleaks | Sim |
 | SAST | CodeQL `security-extended` | Sim |
 | Build e artefato | `npm run build` → artefato `songlesser-dist-<sha>` | Sim |
@@ -191,7 +191,12 @@ npm run coverage   # testes + relatório de cobertura em coverage/
 - **SonarQube Cloud** ([`sonar-project.properties`](sonar-project.properties)): análise
   estática de bugs, code smells, duplicação e security hotspots, usando a cobertura do
   Vitest. O scanner roda com `sonar.qualitygate.wait=true`, então um Quality Gate
-  reprovado interrompe o pipeline antes do build.
+  reprovado interrompe o pipeline antes do build e do deploy.
+- **Limitação do plano gratuito:** com o projeto vinculado ao GitLab, o SonarQube Cloud
+  Free só analisa a branch principal; PRs do GitHub e outras branches são recusados
+  (`Could not find the pullrequest`, `not allowed to access data from non main branches`).
+  Por isso o Sonar roda na `main`, antes do deploy, e nos PRs a barreira de qualidade
+  fica com ESLint, TypeScript, cobertura mínima do Vitest e CodeQL.
 
 ```bash
 npm run lint
