@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { rankFor, STAGE_POINTS, STAGE_SECONDS } from '../game/scoring';
 import type { RoundResult } from '../hooks/useGame';
+import { AdSlot } from './AdSlot';
 
 interface Props {
   results: RoundResult[];
@@ -59,6 +60,7 @@ export function ResultScreen({ results, playlistName, onReplay, onExit }: Props)
           Trocar playlist
         </button>
       </div>
+      <AdSlot placement="result" />
     </div>
   );
 }
