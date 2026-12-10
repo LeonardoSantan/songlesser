@@ -20,7 +20,7 @@ function base64url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
-    .replace(/=+$/, '');
+    .replace(/=/g, ''); // '=' só aparece como padding no fim
 }
 
 export async function startLogin(): Promise<void> {
@@ -49,13 +49,33 @@ async function requestTokens(body: URLSearchParams): Promise<TokenSet> {
   if (!res.ok) {
     throw new Error(`Falha ao obter token do Spotify (${res.status}): ${await res.text()}`);
   }
-  const data = await res.json();
+  const data: unknown = await res.json();
   const current = loadTokens();
+  return parseTokenResponse(data, current?.refreshToken ?? '');
+}
+
+const TOKEN_PATTERN = /^[\w.~+/=-]{1,2048}$/;
+
+/** Aceita só uma resposta de token bem formada antes de persistir no navegador. */
+export function parseTokenResponse(data: unknown, currentRefreshToken: string): TokenSet {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const access = d.access_token;
+  const refresh = d.refresh_token;
+  const expiresIn = d.expires_in;
+  if (typeof access !== 'string' || !TOKEN_PATTERN.test(access)) {
+    throw new Error('Resposta de token inválida do Spotify.');
+  }
+  if (refresh !== undefined && (typeof refresh !== 'string' || !TOKEN_PATTERN.test(refresh))) {
+    throw new Error('Resposta de token inválida do Spotify.');
+  }
+  if (typeof expiresIn !== 'number' || !Number.isFinite(expiresIn) || expiresIn <= 0) {
+    throw new Error('Resposta de token inválida do Spotify.');
+  }
   return {
-    accessToken: data.access_token,
+    accessToken: access,
     // no refresh, o Spotify pode omitir um novo refresh_token — mantém o atual
-    refreshToken: data.refresh_token ?? current?.refreshToken ?? '',
-    expiresAt: Date.now() + (data.expires_in - 60) * 1000,
+    refreshToken: refresh ?? currentRefreshToken,
+    expiresAt: Date.now() + (expiresIn - 60) * 1000,
   };
 }
 

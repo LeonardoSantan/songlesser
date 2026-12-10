@@ -17,8 +17,9 @@ export function normalize(s: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/\s*[([][^)\]]*[)\]]/g, ' ')
-    .replace(/\s+-\s+.*$/, '')
+    .replace(/[([][^)\]]*[)\]]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .split(' - ')[0]
     .replace(/\bfeat\.?\b.*$/, ' ')
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')

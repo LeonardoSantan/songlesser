@@ -20,7 +20,7 @@ export function setDefaultPlaylist(playlist: Playlist | null): void {
 
 export function getMixSize(): number {
   const raw = localStorage.getItem(MIX_SIZE_KEY);
-  const n = raw ? Number(raw) : NaN;
+  const n = raw ? Number(raw) : Number.NaN;
   return Number.isInteger(n) && n > 0 ? n : DEFAULT_MIX_SIZE;
 }
 
