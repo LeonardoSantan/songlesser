@@ -1,0 +1,87 @@
+name: Monitoramento
+
+# Verifica se a versão JÁ PUBLICADA continua disponível e funcional.
+# (O CI/CD valida versões novas; este workflow observa a versão em produção.)
+on:
+  schedule:
+    - cron: '17 * * * *' # a cada hora
+  workflow_run: # logo após cada execução do CI/CD na main (pós-deploy)
+    workflows: [CI/CD]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP_URL: https://leonardosantan.github.io/songlesser/
+  ISSUE_LABEL: monitoramento
+
+jobs:
+  healthcheck:
+    name: Health check da aplicação publicada
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # abre/fecha issue de indisponibilidade
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verificar disponibilidade
+        id: check
+        run: scripts/healthcheck.sh "$APP_URL" 3 20
+        continue-on-error: true
+
+      - name: Registrar resultado
+        env:
+          STATUS: ${{ steps.check.outputs.status }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+          ATTEMPTS: ${{ steps.check.outputs.attempts }}
+        run: |
+          icon=$([[ "$STATUS" == "ok" ]] && echo "🟢 Disponível" || echo "🔴 Indisponível")
+          {
+            echo "## Health check — $icon"
+            echo
+            echo "| Item | Valor |"
+            echo "|---|---|"
+            echo "| URL | $APP_URL |"
+            echo "| Resultado | $DETAIL |"
+            echo "| Tentativas | $ATTEMPTS |"
+            echo "| Data (UTC) | $(date -u '+%Y-%m-%d %H:%M:%S') |"
+            echo "| Gatilho | ${{ github.event_name }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Abrir issue de indisponibilidade
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create "$ISSUE_LABEL" --color D93F0B --description "Alertas do monitoramento" 2>/dev/null || true
+          open=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number')
+          if [[ -n "$open" ]]; then
+            gh issue comment "$open" --body "Ainda indisponível: $DETAIL — $RUN_URL"
+          else
+            gh issue create --label "$ISSUE_LABEL" \
+              --title "🔴 Aplicação indisponível: $APP_URL" \
+              --body "O monitoramento detectou falha: **$DETAIL**. Execução: $RUN_URL"
+          fi
+
+      - name: Fechar issue quando a aplicação voltar
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for n in $(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "🟢 Aplicação disponível novamente — $RUN_URL"
+          done
+
+      - name: Falhar a execução quando indisponível
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::Aplicação indisponível: ${{ steps.check.outputs.detail }}"
+          exit 1
