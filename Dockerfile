@@ -16,7 +16,7 @@ RUN npm run build
 # ---- Etapa 2: imagem final, só com os arquivos estáticos ----
 # Alpine com o nginx do repositório oficial do Alpine, que recebe as correções de
 # segurança (a imagem nginx-unprivileged trazia nginx 1.30.6 com CVEs críticas).
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache nginx \
